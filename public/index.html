@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalChat — LAN Messenger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- SCREEN 1: Identity Setup -->
+  <div id="screen-identity" class="screen active">
+    <div class="identity-bg">
+      <div class="grid-overlay"></div>
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+    <div class="identity-card">
+      <div class="logo-mark">
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+          <rect width="44" height="44" rx="12" fill="var(--accent)"/>
+          <path d="M8 30 L22 10 L36 30" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="22" cy="32" r="3" fill="white"/>
+        </svg>
+        <span class="logo-text">LocalChat</span>
+      </div>
+      <h1 class="identity-headline">Who are you?</h1>
+      <p class="identity-sub">Pick a name and avatar to get started. No account needed.</p>
+
+      <div class="avatar-picker">
+        <div class="avatar-grid" id="avatarGrid"></div>
+      </div>
+
+      <div class="selected-avatar-preview" id="avatarPreview">🐺</div>
+
+      <div class="input-group">
+        <label class="input-label">Your display name</label>
+        <input type="text" id="usernameInput" class="text-input" placeholder="e.g. Jordan, Alex, Dev..." maxlength="20" />
+      </div>
+
+      <button class="btn-primary" id="continueBtn" disabled>
+        <span>Enter the Network</span>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M10 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="network-badge" id="networkBadge">
+        <span class="net-dot"></span>
+        <span id="networkStatus">Connecting to local network…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Lobby -->
+  <div id="screen-lobby" class="screen">
+    <div class="lobby-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <div class="user-chip">
+            <span class="user-chip-avatar" id="myAvatarDisplay"></span>
+            <span class="user-chip-name" id="myNameDisplay"></span>
+          </div>
+          <button class="icon-btn" id="logoutBtn" title="Change identity">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6 15H3a1 1 0 01-1-1V4a1 1 0 011-1h3M12 12l3-3-3-3M15 9H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-label">Available Rooms</div>
+          <div id="roomsList" class="rooms-list">
+            <div class="rooms-empty">No rooms yet. Create one!</div>
+          </div>
+        </div>
+
+        <div class="sidebar-bottom">
+          <button class="btn-create" id="openCreateRoomBtn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            New Room
+          </button>
+        </div>
+      </aside>
+
+      <!-- Lobby main area -->
+      <main class="lobby-main">
+        <div class="lobby-hero">
+          <div class="lobby-orb"></div>
+          <h2 class="lobby-title">Local Network Chat</h2>
+          <p class="lobby-desc">Messaging over your WiFi or Bluetooth network — zero internet, zero accounts, zero tracking.</p>
+          <div class="feature-pills">
+            <span class="pill">⚡ Instant LAN</span>
+            <span class="pill">🔒 Local Only</span>
+            <span class="pill">👁️ No Tracking</span>
+            <span class="pill">📡 WiFi + BT</span>
+          </div>
+          <div class="share-box" id="shareBox">
+            <div class="share-label">Share this address with others on your network</div>
+            <div class="share-url" id="shareUrl">—</div>
+            <button class="btn-copy" id="copyUrlBtn">Copy</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Create Room Modal -->
+    <div id="createRoomModal" class="modal-overlay hidden">
+      <div class="modal">
+        <button class="modal-close" id="closeCreateRoomBtn">✕</button>
+        <h3 class="modal-title">Create a Room</h3>
+        <p class="modal-sub">Give your room a name and invite others to join.</p>
+        <div class="input-group">
+          <label class="input-label">Room name</label>
+          <input type="text" id="roomNameInput" class="text-input" placeholder="e.g. Team Standup, Lobby, Dev Chat…" maxlength="32"/>
+        </div>
+        <button class="btn-primary" id="createRoomBtn">
+          <span>Create Room</span>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9h12M9 3l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Chat Room -->
+  <div id="screen-chat" class="screen">
+    <div class="chat-layout">
+      <!-- Chat Header -->
+      <header class="chat-header">
+        <button class="icon-btn back-btn" id="backToLobbyBtn">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M12 4l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="chat-room-info">
+          <div class="chat-room-name" id="chatRoomName">Room</div>
+          <div class="chat-room-meta" id="chatRoomMeta">0 members</div>
+        </div>
+        <div class="chat-header-right">
+          <div class="members-stack" id="membersStack"></div>
+          <div class="room-id-tag" id="roomIdTag"></div>
+        </div>
+      </header>
+
+      <!-- Messages -->
+      <div class="chat-body" id="chatBody">
+        <div class="chat-welcome" id="chatWelcome">
+          <div class="welcome-icon">💬</div>
+          <p>You've joined the room. Say hello!</p>
+        </div>
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="typing-bar" id="typingBar"></div>
+
+      <!-- Input -->
+      <div class="chat-input-area">
+        <div class="input-row">
+          <div class="message-input-wrap">
+            <textarea id="messageInput" class="message-input" placeholder="Type a message…" rows="1"></textarea>
+          </div>
+          <button class="send-btn" id="sendBtn">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 10L17 3 10 17 9 11 3 10z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="input-hint">Enter to send · Shift+Enter for new line</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
